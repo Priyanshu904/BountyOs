@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  
+}
+
+model Target {
+  id               String    @id @default(cuid())
+  domain           String
+  scope            String?
+  programUrl       String?
+  authConfirmedAt  DateTime?
+  createdAt        DateTime  @default(now())
+  scanJobs         ScanJob[]
+  findings         Finding[]
+  reports          Report[]
+  auditLogs        AuditLog[]
+}
+
+model ScanJob {
+  id          String   @id @default(cuid())
+  targetId    String
+  target      Target   @relation(fields: [targetId], references: [id])
+  type        String
+  status      String   @default("pending")
+  startedAt   DateTime?
+  completedAt DateTime?
+  rawOutput   String?
+  createdAt   DateTime @default(now())
+}
+
+model Finding {
+  id          String   @id @default(cuid())
+  targetId    String
+  target      Target   @relation(fields: [targetId], references: [id])
+  title       String
+  severity    String
+  cvss        Float?
+  description String?
+  steps       String?
+  status      String   @default("New")
+  createdAt   DateTime @default(now())
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  targetId    String
+  target      Target   @relation(fields: [targetId], references: [id])
+  generatedAt DateTime @default(now())
+  format      String
+  filePath    String?
+}
+
+model AuditLog {
+  id            String   @id @default(cuid())
+  action        String
+  targetDomain  String
+  confirmedBy   String?
+  timestamp     DateTime @default(now())
+  targetId      String?
+  target        Target?  @relation(fields: [targetId], references: [id])
+}
